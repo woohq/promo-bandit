@@ -1,0 +1,33 @@
+m=5  T=30000  trials=300  best arm head start 135, largest 501
+   UCB-List                     success 1.000  regret    2634  payment    2280  J@0.1    2862 +- 17  stop    1520
+   UCB-List + stock dominance   success 1.000  regret    1244  payment    4956  J@0.1    1739 +- 7  stop    3304
+   LearnAndRace                 success 1.000  regret    2774  payment    2146  J@0.1    2989 +- 18  stop    1431
+   LearnAndRace priced 0.1      success 1.000  regret    1158  payment    5792  J@0.1    1737 +- 8  stop    3861
+   OracleRace priced 0.1        success 1.000  regret     796  payment    3974  J@0.1    1193 +- 2  stop    2649
+   OracleRace                   success 0.983  regret    7836  payment       0  J@0.1    7836 +- 25  stop       0
+   OracleRace + share           success 1.000  regret    1174  payment    2015  J@0.1    1376 +- 3  stop    1343
+m=10  T=60000  trials=300  best arm head start 59, largest 501
+   UCB-List                     success 1.000  regret    2702  payment   13340  J@0.1    4036 +- 28  stop    8894
+   UCB-List + stock dominance   success 1.000  regret    2395  payment   17103  J@0.1    4105 +- 33  stop   11402
+   LearnAndRace                 success 1.000  regret    5091  payment    8900  J@0.1    5981 +- 33  stop    5933
+   LearnAndRace priced 0.1      success 1.000  regret    2621  payment   14731  J@0.1    4094 +- 29  stop    9821
+   OracleRace priced 0.1        success 1.000  regret     969  payment    4472  J@0.1    1416 +- 2  stop    2981
+   OracleRace                   success 0.947  regret   16728  payment     109  J@0.1   16739 +- 81  stop      73
+   OracleRace + share           success 1.000  regret    1300  payment    2568  J@0.1    1557 +- 3  stop    1712
+m=20  T=120000  trials=200  best arm head start 219, largest 501
+   UCB-List                     success 1.000  regret    3627  payment   19766  J@0.1    5604 +- 56  stop   13177
+   UCB-List + stock dominance   success 1.000  regret    3386  payment   22637  J@0.1    5649 +- 55  stop   15092
+   LearnAndRace                 success 1.000  regret    6336  payment   11966  J@0.1    7532 +- 70  stop    7977
+   LearnAndRace priced 0.1      success 1.000  regret    3563  payment   18838  J@0.1    5447 +- 53  stop   12559
+   OracleRace priced 0.1        success 1.000  regret     877  payment    3836  J@0.1    1260 +- 3  stop    2557
+   OracleRace                   success 1.000  regret    5380  payment       0  J@0.1    5380 +- 57  stop       0
+   OracleRace + share           success 1.000  regret    1321  payment    1689  J@0.1    1490 +- 5  stop    1126
+m=50  T=300000  trials=100  best arm head start 6, largest 501
+   UCB-List                     success 1.000  regret    9337  payment   66816  J@0.1   16019 +- 240  stop   44544
+   UCB-List + stock dominance   success 1.000  regret    9018  payment   70512  J@0.1   16069 +- 228  stop   47008
+   LearnAndRace                 success 1.000  regret   27513  payment   38468  J@0.1   31360 +- 520  stop   25646
+   LearnAndRace priced 0.1      success 1.000  regret   10018  payment   55386  J@0.1   15557 +- 237  stop   36924
+   OracleRace priced 0.1        success 1.000  regret    1120  payment    5333  J@0.1    1653 +- 5  stop    3556
+   OracleRace                   success 0.960  regret   42368  payment     501  J@0.1   42418 +- 1429  stop     334
+   OracleRace + share           success 1.000  regret    1542  payment    3088  J@0.1    1851 +- 8  stop    2059
+total 346 s

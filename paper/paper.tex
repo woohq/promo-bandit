@@ -1,0 +1,316 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.35em}
+\newcommand{\LR}{\textsc{LearnAndRace}}
+\newcommand{\AL}{\textsc{ALnETC}}
+\newcommand{\UL}{\textsc{UCB-List}}
+
+\title{When Do Temporary Promotions Stick?\\ \large Finite-Horizon Failure of Dominance Stopping in Incentivized Bandits with Self-Reinforcing Preferences}
+\author{Henry Quan\\ CS 2242 Final Project (implementation)}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Zhou, Liu, Dong, and Deng (ICML 2021) study a platform that can't choose which product (arm) a customer buys, but can pay customers to try one. Customers prefer arms that have already done well, so an early lead can lock in a worse arm. The paper's two policies pay for a while and stop once the chosen arm ``dominates.'' I implement both policies and reproduce the paper's three-arm figures, though not its two-arm one. I then show that the dominance rule, as the pseudocode states it and as the paper's figures appear to have run it, stops too early at realistic horizons, since it ignores each arm's head start. On the paper's own two-arm example with the incumbent's head start raised from 100 to 1{,}000, neither policy wins in more than 0.2\% of runs, and a known approximation for races between self-reinforcing processes predicts the failure rates to within about 0.02. On its three-arm example, \UL{} wins 4\% of runs once the worse arms' head start reaches 600. On head starts and qualities taken from MovieLens ratings, at $\alpha=1.5$ the rule is predicted to fail on 13\% of 8{,}714 pairs of movies. The right place to stop depends on the feedback exponent $\alpha$, so I give an estimator for $\alpha$ from customer choices and a policy that learns $\alpha$ and stops by the race prediction. The policy wins in every run where the paper's policies fail, but so does a one-line fix that tests dominance on stocks, and with many arms most of the cost is in exploration, which neither one improves.
+\end{abstract}
+
+\noindent\textbf{Code:} \url{https://github.com/woohq/promo-bandit}
+
+\section{Introduction}
+
+A popular product has an advantage beyond its quality. Past purchases lead to more recommendations and more reviews, which lead to more purchases. Salganik, Dodds, and Watts \cite{salganik} showed experimentally that this kind of feedback makes markets both unequal and unpredictable, and Arthur \cite{arthur} described how an early lead can lock in an inferior technology. This is the same preferential attachment mechanism we studied in the course, where a node that already has many links is more likely to receive the next one. If a platform knows a better product exists, the obvious thing to do is promote it for a while. The question from my proposal was whether a \emph{temporary} promotion can overcome popularity bias. When the promotion ends, does the product keep doing well, or do customers go back to what they already know?
+
+Zhou et al.\ \cite{zhou} give a model where this question can be asked precisely. There are $m$ products, which I call arms as the paper does, with unknown mean rewards. Each customer picks an arm with a probability that grows with the reward that arm has already produced, plus an initial bias. The platform can't pull arms itself, it can only offer a payment that shifts the customer's choice toward one arm. They propose two policies, \AL{} and \UL{}, that pay during an exploration phase, keep paying for the arm that looks best until it ``dominates,'' and then stop paying, which places their work in the line of research on incentivized exploration \cite{frazier}. When feedback is strong enough they prove $O(\log T)$ expected regret with $O(\log T)$ expected payment over a horizon of $T$ customers.
+
+The guarantee is asymptotic, and its constants hide the initial bias. So this project asks what happens at the horizons where someone would actually run one of these policies.
+
+I start by explaining the model and the two policies (Section~\ref{sec:model}) and then describe my implementation and how well it replicates the paper (Section~\ref{sec:replication}). The main result is in Section~\ref{sec:failure}, where I show that the stopping rule fails at finite horizons, on the paper's examples and on head starts and qualities taken from real ratings data, and that existing results on balls-and-bins processes with feedback \cite{mos,gg} predict how often. Section~\ref{sec:alpha} shows that the feedback exponent $\alpha$, which the right stopping point depends on, can be learned from customer choices. Section~\ref{sec:policy} introduces \LR{}, a policy that learns $\alpha$ and stops by the race prediction, and Section~\ref{sec:stress} tests it on harder inputs and reports where it doesn't help.
+
+I want to be clear about what is and isn't new here. The prediction formula isn't mine, it's an application of Mitzenmacher, Oliveira, and Spencer \cite{mos} to arms of unequal quality. What I believe is new is the observation that the published stopping rule fails and the account of when, the estimator for $\alpha$ in this model, and the policy.
+
+\section{The model and the paper's two policies}\label{sec:model}
+
+\paragraph{Model.} Arm $a\in\{1,\dots,m\}$ gives a Bernoulli reward with mean $\mu_a$, which we can think of as the chance a customer who tries it is satisfied. Let $S_a(t)$ be the total reward arm $a$ has produced before step $t$, and let $\theta_a>0$ be its initial bias, which I'll call its \emph{head start}. I call $x_a = S_a+\theta_a$ the \emph{stock} of arm $a$. The customer arriving at step $t$ picks arm $a$ with probability
+\[
+\lambda_a(t)=\frac{F(x_a(t))}{\sum_i F(x_i(t))},\qquad F(x)=x^{\alpha}.
+\]
+The exponent $\alpha$ sets how strong the feedback is. For example, with $\alpha=1$ an arm with ten times the stock is ten times as likely to be chosen, and with $\alpha=2$ it is a hundred times as likely. When $\alpha>1$ the leader's advantage compounds, and one arm eventually receives all but finitely many choices, which is called a \emph{monopoly} \cite{khanin,dfm}.
+
+The platform may offer a payment on one arm per step. In the paper's experiments a payment of size $b$ has a fixed normalized impact $G$, meaning the paid arm is chosen with probability $(\lambda_a+G)/(1+G)$ and every other arm $i$ with probability $\lambda_i/(1+G)$. Each paid step costs $b$. With $G=1.5$ the paid arm is chosen at least 60\% of the time no matter how unpopular it is.
+
+Two quantities are measured over a horizon of $T$ steps. \emph{Regret} is $T\max_a\mu_a$ minus the total expected reward, and \emph{payment} is $b$ times the number of paid steps. A policy does well if it gets the best arm to take over while paying little.
+
+\paragraph{\AL{} (At-Least-$n$ Explore-Then-Commit).}
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \emph{Explore.} Each step, pay for the arm with the least reward so far. Continue until every arm has reward at least $n=q\ln T$, where $q$ is a tuning parameter.
+\item \emph{Exploit.} Let $\hat a$ be the arm with the best sample mean. Pay for $\hat a$ until it \emph{dominates}, meaning $S_{\hat a}\ge\sum_{a\ne\hat a}S_a$.
+\item \emph{Stop.} Pay nothing for the rest of the horizon and let the feedback carry $\hat a$ to a monopoly.
+\end{enumerate}
+The parameter $q$ has to be large relative to the gap between the two best arms, otherwise the sample means can't reliably identify the best one.
+
+\paragraph{\UL{}.} This policy removes the need to tune $q$. After each arm has been chosen once, it keeps a candidate set $U$. Each step it drops any arm whose upper confidence bound (the sample mean plus $\sqrt{\ln T/(2N_a)}$, with $N_a$ the number of times it was chosen; by Hoeffding's inequality the true mean is outside this radius with probability at most $2/T$) is below another candidate's lower bound, and it pays for the candidate that has been chosen least. When one candidate remains, it pays for that arm until it dominates, as above, and then stops.
+
+\paragraph{Why stopping can work at all.} Both policies rely on the monopoly property. The paper's Lemma 1, which it takes from Oliveira \cite{oliveira}, is the \emph{exponential embedding}, also known as Rubin's construction \cite{davis}. It says the unpaid process behaves the same as $m$ independent continuous-time processes, where arm $i$ holding $k$ rewards waits an Exponential time with rate $\mu_iF(k+\theta_i)$ for its next reward. For $\alpha>1$ the total time arm $i$ needs to collect infinitely many rewards is finite, and I'll call that its \emph{explosion time}. The arm with the smallest explosion time is the one that ends up with the monopoly. The paper uses this to show that after dominance the chosen arm wins with probability tending to one as $T$ grows. In Section~\ref{sec:failure} I use the same lemma to compute that probability at a fixed $T$.
+
+\paragraph{Details the pseudocode leaves open.} Three choices aren't fixed by the paper's text and they matter for replication. The first is whether exploration pays the arm with the least \emph{reward} or the fewest \emph{pulls}, the second is whether dominance compares rewards or stocks, and the third is whether each plotted horizon is a separate run. I implemented the literal reading (least reward, dominance on rewards) and kept the others as options.
+
+\section{Implementation and replication}\label{sec:replication}
+
+\paragraph{Implementation.} The code is Python with NumPy and SciPy, about 1{,}000 lines plus the experiment scripts. Three choices kept the experiments cheap enough that I could run thousands of trials per setting on my laptop.
+
+The first is vectorizing over trials. The simulator advances all trials of one setting together, so the state is an array of shape (trials, arms) and a policy is a set of array operations with a phase variable per trial. One thousand trials of 20{,}000 steps take a few seconds.
+
+The second is a separate event-driven simulator for the unpaid phase. Once payments stop, only reward events change the state, and the next reward goes to arm $i$ with probability proportional to $\mu_iF(x_i)$. To decide who eventually wins the monopoly, I follow this chain of reward events from the state where the policy stopped until one arm's predicted win probability exceeds $1-10^{-9}$. This lets me measure the eventual winner without simulating an unbounded horizon. Since that stopping test uses the same prediction I evaluate later, I also checked the winners against a direct Monte Carlo of the explosion times at the stopping states, which uses neither the prediction nor this simulator. The two agree, with 0.122 against 0.132 for \AL{} and 0.963 against 0.964 for \UL{} at head start 300.
+
+The third is a set of ten tests that cross-check the pieces against each other, for example that the two simulators agree on how often each arm wins and that the win-probability formula agrees with direct Monte Carlo of the exponential sums.
+
+\paragraph{Prior implementations.} I looked for existing implementations and didn't find any public code for the paper. Zhou's dissertation \cite{zhouthesis} repeats the ICML material without adding experiments on the questions I study here.
+
+\paragraph{Replication of the three-arm figures.} The paper's Figures 4 to 7 compare \AL{} ($q=20$) with \UL{} on three arms with $\mu=(0.2,0.4,0.6)$, $\theta=(10,10,1)$, $\alpha=1.5$, and $G=b=1.2$, and then vary one parameter at a time. Table~\ref{tab:rep} compares my values with values I read by eye off the published plots. All sixteen agree to within reading error, but only at a horizon of $T=20{,}000$, with my regret read at step 20{,}000. The plots label the horizontal axis up to 4{,}000, and the values don't fit that. For example, the plotted payment for \AL{} at the 400 mark is about 2{,}170, and 400 steps at a cost of 1.2 can pay at most 480. Read as five times larger, the axis fits. Separate runs with $T$ of 2{,}000, 3{,}000, and 4{,}000 give me regret 435, 538, and 611, and the curve's coordinates at the 400, 600, and 800 marks are 435, 542, and 609. So I compare the right edge of each plot with my values at the end of a run with $T=20{,}000$. Taking the axis at face value, with horizons up to 4{,}000, my regret came out 20 to 40\% lower than the plots. These figures also suggest which dominance reading the paper ran. Figure 6, with head starts of 50, is the one setting where the readings differ. Dominance on rewards gives the regret and payment in Table~\ref{tab:rep}, 1{,}118 and 2{,}872 for \AL{} and 609 and 1{,}360 for \UL{}, close to the published 1{,}100, 2{,}900, 600, and 1{,}400, while dominance on stocks gives 1{,}033 and 3{,}159, and 557 and 1{,}496.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{llrrrr}\toprule
+ & & \multicolumn{2}{c}{Payment} & \multicolumn{2}{c}{Regret}\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Setting & Policy & mine & paper & mine & paper\\\midrule
+Fig.\ 4 (benchmark) & \AL & 2{,}825 & 2{,}800 & 962 & 950\\
+ & \UL & 1{,}324 & 1{,}350 & 423 & 420\\
+Fig.\ 5 ($\alpha=2$) & \AL & 2{,}799 & 2{,}800 & 678 & 680\\
+ & \UL & 1{,}305 & 1{,}350 & 237 & 230\\
+Fig.\ 6 ($\theta=(50,50,1)$) & \AL & 2{,}872 & 2{,}900 & 1{,}118 & 1{,}100\\
+ & \UL & 1{,}360 & 1{,}400 & 609 & 600\\
+Fig.\ 7 ($b=G=1.8$) & \AL & 4{,}132 & 4{,}100 & 943 & 950\\
+ & \UL & 1{,}977 & 1{,}950 & 419 & 420\\\bottomrule
+\end{tabular}
+\caption{Replication of the paper's three-arm figures. ``Mine'' is the mean of 1{,}000 trials at the end of one run with $T=20{,}000$; payments have stopped by step 2{,}500. ``Paper'' is read by eye off the right edge of the published plots, so it is approximate.}\label{tab:rep}
+\end{table}
+
+\paragraph{The two-arm figure does not reproduce.} Figure 2 of the paper runs \AL{} with $q=15$ on $\mu=(0.3,0.5)$, $\theta=(100,1)$, $\alpha=1.5$, $G=b=1.5$, and reports regret near 1{,}050 with payment near 1{,}950 at $T=20{,}000$. My literal implementation gives regret 1{,}361 and payment 1{,}193. (Later sections rerun this setting with fresh trials, so its regret appears there as 1{,}373 and 1{,}377, which is within the sampling error of about 1\%.) I believe the cause is structural. With two arms, exploration ends when both hold $n$ rewards, and at that moment the dominance test $S_{\hat a}\ge S_{\text{other}}$ either already holds or holds within a step. The exploit phase then has length zero, so \AL{} behaves the same as the paper's ``payment during exploration only'' baseline, which their figure shows as a much worse curve. The three other readings of the pseudocode from Section~\ref{sec:model} give regret between 578 and 640 with payment between 1{,}485 and 1{,}665, and none of them gives the published pair. I use the literal reading for the rest of the paper and report the alternatives where they matter. The paper's Figure 3 runs the same two-arm setting with the theorem's conditions violated ($\alpha\le1$ or a small $G$). I ran it, but I don't report it, since it builds on the setting that doesn't reproduce.
+
+\section{The stopping rule fails at finite horizons}\label{sec:failure}
+
+\subsection{The mechanism}
+
+The dominance test compares reward counts $S$, but customers respond to stocks $S+\theta$. If the worse arm starts with a large head start, the chosen arm can hold most of the \emph{reward} while still holding a minority of the \emph{stock}. Stopping at that point hands the race back to the incumbent.
+
+The two-arm case is the easiest place to see it. Let $c$ be the better arm (the challenger) and $w$ the worse one (the incumbent). \AL{} stops with both reward counts near $n=q\ln T$, so the stocks are $n+\theta_c$ and $n+\theta_w$. In Section~\ref{sec:race} I show that the better arm is then the favorite only if
+\begin{equation}\label{eq:crit}
+n>n^\ast=\frac{\theta_w-r\,\theta_c}{r-1},\qquad r=\Big(\frac{\mu_c}{\mu_w}\Big)^{1/(\alpha-1)}.
+\end{equation}
+On the paper's two-arm example $r=(0.5/0.3)^2\approx2.78$ and $n^\ast\approx55$, while $n=15\ln 20{,}000\approx149$, so the example is safe. If we raise the incumbent's head start to 300, then $n^\ast\approx167>149$ and the policy stops with the worse arm as the favorite.
+
+This doesn't contradict the paper's theorem. Since $n$ grows like $\ln T$, any fixed head start is eventually overcome. But $n>n^\ast$ needs $T>e^{n^\ast/q}$, which for $\theta_w=300$ is $T\approx70{,}000$ and for $\theta_w=1{,}000$ ($n^\ast\approx561$) is about $10^{16}$. A head start of a thousand units of reward isn't exotic for an established arm (the most-rated movies in the ratings data of Section~\ref{sec:real} have head starts above 1{,}000), and the constant in the $O(\log T)$ bound is exponential in it.
+
+\subsection{Predicting the race}\label{sec:race}
+
+By the embedding, an arm with stock $x$ and mean reward $\mu$ has remaining explosion time $E=\sum_{k\ge0}\mathrm{Exp}\big(\mu(x+k)^\alpha\big)$, which is a sum of independent exponentials with
+\[
+\mathbb E[E]=\frac{\zeta(\alpha,x)}{\mu},\qquad \mathrm{Var}[E]=\frac{\zeta(2\alpha,x)}{\mu^2},
+\]
+where $\zeta(s,x)=\sum_{k\ge0}(x+k)^{-s}$ is the Hurwitz zeta function. Arm $i$ beats arm $j$ when $E_i<E_j$. If we approximate both by normal distributions and write $\Phi$ for the standard normal distribution function, we get
+\begin{equation}\label{eq:win}
+\Pr[i\text{ beats }j]\approx\Phi\!\left(\frac{\mathbb E[E_j]-\mathbb E[E_i]}{\sqrt{\mathrm{Var}[E_i]+\mathrm{Var}[E_j]}}\right).
+\end{equation}
+This is the argument of Mitzenmacher, Oliveira, and Spencer \cite{mos}, who prove it for two identical bins with error $O(1/\sqrt{a})$ near a tie, where $a$ is the average load, and show numerically that it's accurate to within 0.002 with about 100 balls per bin. Their proof doesn't seem to rely on equal qualities, since the explosion times are still independent sums of exponentials, but I haven't proved the extension, so I use \eqref{eq:win} with unequal $\mu$ and away from ties as an approximation and check it by simulation. For large $x$ we have $\zeta(\alpha,x)\approx x^{1-\alpha}/(\alpha-1)$, so the better arm is the favorite when $\mu_cx_c^{\alpha-1}>\mu_wx_w^{\alpha-1}$. In other words its stock has to exceed a fraction $\rho=(\mu_w/\mu_c)^{1/(\alpha-1)}$ of the incumbent's. Mitzenmacher, Oliveira, and Spencer also extend their result to a class of general feedback functions, and Gottfried and Grosskinsky \cite{gg} allow arm-specific feedback and prove this threshold as a law of large numbers. Setting both reward counts to $n$ gives \eqref{eq:crit}. With more than two arms I take the minimum of \eqref{eq:win} over rivals, which is an upper bound on the win probability. On 15 three-arm and ten-arm states I tested, it is within 0.014 of the simulation.
+
+One thing I didn't expect is that stronger feedback isn't uniformly worse for the challenger. With $\mu=(0.3,0.5)$ the better arm needs 36\% of the incumbent's stock at $\alpha=1.5$ and 60\% at $\alpha=2$, but only 13\% at $\alpha=1.25$. Weak superlinear feedback forgives a large deficit, since quality has longer to compound before the lock-in happens.
+
+\subsection{Experiments}
+
+For each setting I ran the policy for 1{,}000 trials, recorded the state where it stopped paying, and then followed each trial with the event-driven simulator to see which arm wins the monopoly. ``Success'' is the fraction of trials where the best arm wins. The prediction is \eqref{eq:win} evaluated at each trial's stopping state and averaged.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.92\textwidth]{../figures/02_failure_threshold.pdf}
+\caption{\AL{} on two arms, $\mu=(0.3,0.5)$, best arm's head start 1, $T=20{,}000$. Left: success against the incumbent's head start for four feedback exponents. Right: success against the reward target $n$ at head start 300, where the dotted line is $n^\ast$ from \eqref{eq:crit}. Points are simulation with two-standard-error bars and lines are the prediction.}\label{fig:threshold}
+\end{figure}
+
+\paragraph{Head start and feedback strength.} Figure~\ref{fig:threshold} (left) varies the incumbent's head start on the paper's two-arm example, under the literal reading of \AL. At $\alpha=1.5$, success is 0.13 at head start 300 and 0 from 350 on. The drop moves to about 100 at $\alpha=2$ and about 50 at $\alpha=3$, and out to 1{,}000 at $\alpha=1.25$, which is what $\rho$ says should happen. Across all 60 points the prediction is within 0.02 of the simulation.
+
+\paragraph{The tuning parameter.} Figure~\ref{fig:threshold} (right) fixes the head start at 300 and varies $q$. Success rises from 0.05 at $n=139$ to 0.56 at $n=168$ and 0.96 at $n=198$, crossing one half at the predicted $n^\ast=167$. Someone using \AL{} could repair the failure by raising $q$, but the paper's guidance for $q$ depends on the quality gap and not on the head start, so nothing would tell them to do so.
+
+\paragraph{Quality gap.} The failure isn't limited to small gaps. I fixed the head start at 300, varied the worse arm's mean, and set $q$ to the larger of 15 and the minimum the paper's theorem allows, $2\mu_w/(\mu_c-\mu_w)^2$. Success is 1.00 for $\mu_w\le0.25$, 0.14 at $\mu_w=0.3$, 0.79 at $0.35$, and 1.00 again from $0.4$. The dip is where $n$ falls below $n^\ast$; at $\mu_w=0.3$ we have $n=149$ against $n^\ast=167$. Closer arms are only safe because the theorem's $q$ grows quickly as the gap shrinks ($n=792$ at $\mu_w=0.4$), and the user pays for that in exploration.
+
+\paragraph{Other readings of the pseudocode.} At head start 300 the literal reading is the only one of the four readings of \AL{} from Section~\ref{sec:model} that fails, but the failure isn't specific to it. If exploration pays the arm with the fewest pulls and dominance still compares rewards, success is 1.00 at head start 300, 0.91 at 450, 0.17 at 600, and 0 at 1{,}000. If dominance compares stocks, the policy wins every trial at every head start I tried, with either exploration rule. So any reading where dominance compares rewards fails once the head start is large enough, and Section~\ref{sec:replication} suggested that this is the reading the paper's figures match. I think the stronger evidence is \UL{} and the three-arm instance, since those reproduce the paper's figures and don't depend on how \AL{} explores.
+
+\paragraph{Three arms and \UL.} With three arms, $\mu=(0.2,0.4,0.6)$, both worse arms given the same head start, and the policies given a horizon of $T=4{,}000$, dominance requires the chosen arm to out-earn the other two together. That makes \AL{} collect enough reward to stay safe up to a head start of 600 (Figure~\ref{fig:detail}, left). \UL{} stops exploring earlier, which is its advantage in the paper's figures but its weakness here. Its success is 0.97 at head start 200, 0.78 at 300, 0.43 at 400, and 0.04 at 600. (With $T=20{,}000$ it explores longer, which is why Table~\ref{tab:policy} shows 0.995 at head start 200.)
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\textwidth]{../figures/02_failure_detail.pdf}
+\caption{Left: success on three arms as the two worse arms' head start grows ($T=4{,}000$). Right: regret of \AL{} on the paper's two-arm example, split at the moment payments stop.}\label{fig:detail}
+\end{figure}
+
+\paragraph{Regret after stopping.} Even when the best arm wins, most of the regret comes after payments stop. On the paper's own example \AL{} stops paying at step 797 with stocks of 249 against 150, and of the 1{,}377 regret at $T=20{,}000$ only 100 accrues while paying (Figure~\ref{fig:detail}, right). The main takeaway I have from this is that being \emph{safe} to stop isn't the same as being done, which comes up again in Section~\ref{sec:policy}.
+
+\paragraph{A simple fix as a control.} If the failure is that dominance ignores head starts, the obvious repair is to test dominance on stocks and stop when $x_{\hat a}\ge\sum_{a\ne\hat a}x_a$. This needs $\theta$ but not $\alpha$, and it is one of the readings Section~\ref{sec:model} left open, although not the one the paper's figures match. I kept it as a control, and it turned out to matter, since the stock rule is hard to beat.
+
+\subsection{Real popularity profiles}\label{sec:real}
+
+Every head start so far is one I chose, so I also built instances from the MovieLens 1M ratings data \cite{movielens}. An arm is a movie with at least 100 ratings. Its mean reward is the fraction of its ratings that are 4 or 5 stars, and its head start is one plus the number of such ratings it received among the earlier half of all ratings in time order, which is accumulated reward in the sense of the model. I took every pair of an incumbent, one of the 20 most-rated movies of a genre, and a challenger from the same genre that is better and less known. This gives 8{,}714 pairs, with a median head start of 530 against 155 and a median quality gap of 0.08. The data doesn't tell us $\alpha$, so I tried three values, with $T=20{,}000$, $G=b=1.5$, and $q$ set as in the quality-gap experiment above.
+
+\begin{table}[t]\centering\small
+\begin{tabular}{lrrr}\toprule
+ & $\alpha=1.25$ & $\alpha=1.5$ & $\alpha=2$\\\midrule
+Exploration can't finish within $T$ & 32\% & 32\% & 32\%\\
+Stops with the worse movie as the favorite & 0.1\% & 13\% & 35\%\\
+Stops with the better movie as the favorite & 68\% & 55\% & 33\%\\\midrule
+Worse movie the favorite, among gaps of at least 0.1 & 0.2\% & 22\% & 54\%\\\bottomrule
+\end{tabular}
+\caption{\AL{} on 8{,}714 pairs of movies from MovieLens 1M. Each pair is classified by \eqref{eq:win} at the state where the policy stops (both reward counts at $n$). Exploration can't finish when $n/\mu_w+n/\mu_c>T$.}\label{tab:ml}
+\end{table}
+
+Table~\ref{tab:ml} applies \eqref{eq:win} to the state where \AL{} stops on each pair. On about a third of the pairs the gap is so small that exploration can't finish within the horizon. On the rest, the rule stops with the worse movie as the favorite on 13\% of all pairs at $\alpha=1.5$ and 35\% at $\alpha=2$. The failures are concentrated on the larger gaps, since those are the pairs where the paper's guidance allows a small $q$. To check the prediction I simulated 120 pairs chosen at random at $\alpha=1.5$, with 200 trials each, and the prediction and the simulation were on the same side of one half on every pair. On the 83 pairs where exploration finishes, \AL{} loses more often than it wins on 11 and \UL{} on 4 (mean success 0.85 and 0.91). For example, with \emph{Yojimbo} (mean 0.90, head start 93) against \emph{Toy Story} (0.80, head start 879), they win 0\% and 17\% of trials. We have to keep in mind that the customers here are still simulated by the model, that $\alpha$ is assumed, that a star rating is only a proxy for satisfaction, and that one positive rating counts as one unit of reward, which sets the scale of the head starts against $n$.
+
+\section{Learning the feedback exponent}\label{sec:alpha}
+
+The threshold $\rho$ depends on $\alpha$, and the paper's policies don't use $\alpha$ at all. A real platform likely wouldn't know it. I assume the platform knows the head starts $\theta$ (from its own sales history) and the incentive impact $G$ (the effect of its own promotion), and that it observes every choice.
+
+\paragraph{Likelihood.} Given the stocks, an unpaid customer picks arm $a$ with probability $x_a^\alpha/\sum_ix_i^\alpha$, which is proportional to $e^{\alpha\log x_a}$. This is the same form as a logistic regression with several outcomes (a multinomial logit), with $\log x$ as the one feature and $\alpha$ as its weight. A paid customer picks arm $a$ with probability $(\lambda_a(\alpha)+G\,\mathbf 1[a\text{ paid}])/(1+G)$, which is still a known function of $\alpha$. The log-likelihood of a value of $\alpha$ is the sum of the log-probabilities it gives to the observed choices, and the maximum likelihood estimate $\hat\alpha$ is the value that makes the observed choices most probable. Since the stocks at each step are known, the dependence between steps doesn't complicate it.
+
+\paragraph{Estimator.} I keep the log-likelihood on a fixed grid of $\alpha$ values and add one term per choice. This makes the estimator online with no optimizer to tune, and confidence intervals can be read directly off the grid; the standard one, the likelihood-ratio interval, keeps every grid value whose log-likelihood is within $1.92$ of the maximum (half the 95th percentile of a $\chi^2_1$ distribution, which is what the gap at the true $\alpha$ follows in large samples). A policy that looks at the interval at every step needs something stronger, so it keeps every grid value within $\ln(K/\delta)$ of the maximum, for a grid of $K$ points. By Ville's inequality \cite{ville}, which is Markov's inequality for the running maximum of a nonnegative martingale, this interval contains the true $\alpha$ at all steps at once with probability at least $1-\delta$, provided the true $\alpha$ is a grid point, which it is in my experiments (I'll call this \emph{anytime-valid}).
+
+\paragraph{Information.} The Fisher information measures how sharply the log-likelihood curves around the true $\alpha$, and the variance of $\hat\alpha$ is roughly one over the total information collected. For one unpaid choice it is $\mathrm{Var}_\lambda(\log x)$, the variance of log-stock under the choice probabilities. So choices are only informative when the arms' stocks differ and more than one arm has a real chance of being chosen. This has a consequence for the paper's policies. \AL{} pays for the arm with the least reward, which equalizes the reward counts. Once the rewards are large relative to the head starts, the stocks are nearly equal and the choices say almost nothing about $\alpha$.
+
+\begin{figure}[t]\centering
+\includegraphics[width=0.95\textwidth]{../figures/03_estimator_rmse.pdf}
+\caption{Root-mean-square error of the estimate of $\alpha$ (true value 1.5) against choices observed, 500 trials. ``Balanced'' is \AL's exploration, ``round robin'' pays the least-pulled arm, ``pay best'' pays the best arm throughout, and ``watch'' never pays. Instances are the paper's two-arm and three-arm examples and ten arms with power-law head starts.}\label{fig:est}
+\end{figure}
+
+\paragraph{Experiments.} Figure~\ref{fig:est} compares four ways of generating the data. On the paper's three-arm example, where head starts are small, balanced exploration stalls. The error is 0.41 after 3{,}000 choices against 0.09 when paying the best arm, and the accumulated information after 1{,}000 choices is 6 against 87. With two arms and a large head start, just watching is useless for a different reason. The incumbent takes nearly every choice, so the data only say that $\alpha$ isn't small, and the estimate runs to the top of the grid. On the other two instances watching is actually the best scheme (error 0.06 on three arms and 0.02 on ten), since unpaid choices are the most informative ones when more than one arm has a real chance. With ten arms of varied popularity every scheme works, and the error is about 0.05 after 3{,}000 choices.
+
+The 95\% interval covers the true value in 94 to 96\% of trials in all but two of the 24 combinations, and both exceptions are the ``watch'' scheme on two arms. What a platform needs to know is whether a promotion can lock in at all, which is whether the interval lies above 1. After 1{,}000 balanced choices that happens in 0.79 of trials with two arms, 0.21 with three, and 1.00 with ten.
+
+\section{A policy that learns $\alpha$}\label{sec:policy}
+
+\LR{} combines the pieces from the previous sections.
+\begin{enumerate}\setlength{\itemsep}{0pt}
+\item \emph{Explore} with \UL's elimination, adding every observed choice to the likelihood for $\alpha$.
+\item \emph{Decline} if the anytime-valid interval for $\alpha$ ever lies at or below 1. Feedback is then too weak for a temporary promotion to produce a monopoly, so the policy stops paying.
+\item \emph{Race test.} When one arm $\hat a$ remains, keep paying for it until the win probability \eqref{eq:win} is at least $1-\delta$ under pessimistic parameters. These are $\hat a$'s mean at its lower confidence bound, every rival's mean at its upper bound (Hoeffding radius $\sqrt{\ln(2m/\delta)/(2N_a)}$), and the worst $\alpha$ in the $1-\delta$ likelihood interval. Unlike the interval for $\alpha$, the Hoeffding radius isn't anytime-valid, so $1-\delta$ is a target here and not a guarantee, and the win rates below are the check.
+\end{enumerate}
+The pessimism is there so that an estimation error leads to paying longer and not to losing the race. In all experiments I used $\delta=0.05$ and ran the test every five steps. The policy does use the head starts $\theta$ and the incentive impact $G$, which the published policies never look at, and the stock rule uses $\theta$. That is more information than the paper gives its policies, so the comparisons below should be read with that in mind.
+
+\paragraph{Controls.} I compared \LR{} against \AL{} and \UL{} as published, \UL{} with the stock dominance rule from Section~\ref{sec:failure}, and \textsc{OracleRace}, which knows $\mu$ and $\alpha$, pays for the best arm from the first step, and stops by the same race test. The oracle isn't a usable policy, but it shows the least payment that buys safety.
+
+\begin{table}[t]\centering\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{lrrrrrrrrrrrr}\toprule
+ & \multicolumn{3}{c}{2 arms, $\theta_w=100$} & \multicolumn{3}{c}{2 arms, $\theta_w=300$} & \multicolumn{3}{c}{2 arms, $\theta_w=1000$} & \multicolumn{3}{c}{3 arms, $\theta_w=200$}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}\cmidrule(lr){8-10}\cmidrule(lr){11-13}
+Policy & win & regret & pay & win & regret & pay & win & regret & pay & win & regret & pay\\\midrule
+\AL & 1.00 & 1{,}373 & 1{,}195 & 0.13 & 3{,}391 & 1{,}197 & 0.00 & 3{,}855 & 1{,}198 & 1.00 & 1{,}834 & 3{,}004\\
+\UL & 1.00 & 604 & 1{,}472 & 0.97 & 2{,}148 & 1{,}447 & 0.00 & 3{,}675 & 1{,}451 & 0.995 & 1{,}880 & 1{,}455\\
+\UL{} + stock rule & 1.00 & 568 & 1{,}473 & 1.00 & 883 & 2{,}419 & 1.00 & 1{,}378 & 6{,}296 & 1.00 & 838 & 2{,}602\\
+\LR & 1.00 & 589 & 1{,}490 & 1.00 & 1{,}100 & 2{,}089 & 1.00 & 1{,}895 & 4{,}523 & 1.00 & 1{,}357 & 1{,}680\\
+Oracle & 0.97 & 2{,}099 & 240 & 0.95 & 2{,}887 & 660 & 0.94 & 3{,}063 & 2{,}090 & 0.96 & 2{,}906 & 401\\\bottomrule
+\end{tabular}
+\caption{Probability the best arm wins the monopoly, regret, and payment at $T=20{,}000$ over 1{,}000 trials. Two-arm instances have $\mu=(0.3,0.5)$, $\alpha=1.5$, $G=b=1.5$, and the three-arm instance has $\mu=(0.2,0.4,0.6)$, $G=b=1.2$. $\theta_w$ is the head start of the worse arms and the best arm's is 1. Standard errors are at most 0.011 on win probabilities and 1\% on regret and payment.}\label{tab:policy}
+\end{table}
+
+\paragraph{Results.} Table~\ref{tab:policy} gives four instances. \LR{} wins in every trial on all of them, including head start 1{,}000 where the published policies win in at most 0.2\%. Its estimate of $\alpha$ averages 1.51 to 1.57, with intervals such as $[1.16,1.97]$ at head start 300. On the 83 MovieLens pairs of Section~\ref{sec:real}, the stock rule and \LR{} win more often than they lose on every pair, including the ones where the published policies fail (mean success 0.97 for both).
+
+There are two things in this table that I think are important to state plainly, since they limit what I can claim for the policy.
+
+The first is that the stock rule is just as safe. It also wins every trial, and its regret is lower (883 against 1{,}100 at head start 300) since it pays for longer. \LR{} pays less for the same safety, with 2{,}089 against 2{,}419, 4{,}523 against 6{,}296, and 1{,}680 against 2{,}602 on three arms. Neither one dominates the other, they sit at different points of a trade-off between payment and regret. If a unit of payment is charged as $p$ units of regret, \LR{} has the lower total at head starts 300 and 1{,}000 and on three arms only when $p$ is above about 0.7, 0.3, and 0.6, so the stock rule is the better choice unless payment is expensive.
+
+The second is that being safe isn't the same as being done. The oracle stops as soon as the race is 95\% safe, and it has the highest regret of any policy that usually wins, since it leaves the better arm far behind in choices. The oracle also gives a check on \eqref{eq:win} in the tail and with unequal qualities, since it stops exactly when the prediction reaches $1-\delta$. At head start 300 it wins 0.54, 0.73, 0.91, 0.95, and 0.99 of trials for $\delta$ of 0.5, 0.3, 0.1, 0.05, and 0.01. \LR{} is in the same position to a smaller degree, which is why it pays less than the stock rule and has more regret.
+
+\section{Stress tests and limits}\label{sec:stress}
+
+\paragraph{Many arms.} Table~\ref{tab:scale} scales the number of arms from 5 to 50, with the best arm's mean at 0.6, the others uniform on $[0.15,0.45]$, and head starts $500/k^{1.2}+1$ assigned at random. Every policy wins every trial. \LR{} pays a third to 42\% less than \UL{} from ten arms up, but it stops as soon as the race is safe and ends up with about 1.7 to 3 times the regret. The last column is a stricter version of the oracle in Table~\ref{tab:policy}, which keeps paying past the race test until the best arm also takes at least half of the unpaid choices. At five arms it pays about what \UL{} and \LR{} do, but at fifty it pays 3{,}088 where the three learning policies pay 38{,}000 to 71{,}000, and it has about a sixth of their regret or less. My reading of this is that with many arms nearly all of the payment is spent finding the best one, and since \LR{} uses the paper's exploration unchanged, a better stopping rule has little left to improve.
+
+\begin{table}[t]\centering\footnotesize\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{rrrrrrrrr}\toprule
+ & \multicolumn{2}{c}{\UL} & \multicolumn{2}{c}{\UL{} + stock rule} & \multicolumn{2}{c}{\LR} & \multicolumn{2}{c}{Oracle + majority}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+Arms & regret & pay & regret & pay & regret & pay & regret & pay\\\midrule
+5 & 2{,}634 & 2{,}280 & 1{,}244 & 4{,}956 & 2{,}774 & 2{,}146 & 1{,}174 & 2{,}015\\
+10 & 2{,}702 & 13{,}340 & 2{,}395 & 17{,}103 & 5{,}091 & 8{,}900 & 1{,}300 & 2{,}568\\
+20 & 3{,}627 & 19{,}766 & 3{,}386 & 22{,}637 & 6{,}336 & 11{,}966 & 1{,}321 & 1{,}689\\
+50 & 9{,}337 & 66{,}816 & 9{,}018 & 70{,}512 & 27{,}513 & 38{,}468 & 1{,}542 & 3{,}088\\\bottomrule
+\end{tabular}
+\caption{Regret and payment as the number of arms grows, with $\alpha=1.5$, $G=b=1.5$ (as in everything in this section), and a horizon of $6{,}000$ per arm, over 300, 300, 200, and 100 trials. Each row is one random instance, fixed across its trials, so rows are not comparable in difficulty. Standard errors are at most 2\%.}\label{tab:scale}
+\end{table}
+
+\paragraph{Weak and linear feedback.} The paper's guarantees need $\alpha>1$. For $\alpha<1$ there is no monopoly. On the mean path each arm's long-run share of choices is proportional to $\mu_i^{\alpha/(1-\alpha)}$ whatever the starting state, so a promotion only speeds up what would have happened anyway. On ten arms at $\alpha=0.6$, \UL{} pays 74{,}223 over 60{,}000 steps, since its dominance condition is met late or never and it's paying for about 49{,}000 steps on average. \LR{} recognizes the weak feedback and declines in every trial after paying 472. Declining does have a cost over this horizon. Its regret is 10{,}446, about the same as never paying, against 4{,}792 for \UL. At $\alpha=1$ the interval reaches 1 in 61\% of trials. The detection needs arms of varied popularity. With two arms it can't tell weak feedback from strong; at $\alpha=1$ the interval when the policy stops is about $[0.65,1.58]$, and at $\alpha=0.6$ it declines in only 7\% of trials.
+
+\paragraph{Misspecified feedback.} The race test assumes a power law, so I also ran two feedback functions that aren't one, $x^{1.5}\ln(e+x)$ and $x^2/(1+x/500)$, on two arms with head start 300 and $T=100{,}000$. \LR{} fits $\hat\alpha\approx1.7$ to both, and the best arm takes 99\% and 87\% of the last tenth of choices, against 2\% and 56\% for \AL{} and 87\% and 79\% for \UL. The stock rule does as well as \LR{} here (99\% and 89\%).
+
+\section{Conclusion}
+
+My conclusion is that a temporary promotion can overcome popularity bias when feedback is superlinear, but only if it lasts until the better arm is the favorite in the race that follows, and that point depends on the head starts and on the feedback exponent. The published policies test neither, so at realistic horizons they can stop early enough to lose. The paper's own embedding lemma, together with known results on these races, predicts the failure rate closely. A policy that learns the exponent and stops by that prediction wins wherever the published policies lose, though a one-line change to the dominance test is just as safe. The open problem the experiments point to most clearly is exploration. With fifty arms every learning policy here pays at least twelve times what an oracle does, whichever stopping rule it uses. I would be interested to see an exploration scheme designed for this model, one that uses the feedback and doesn't fight it by equalizing rewards, since that is where the remaining cost is. A second open question is how long to keep paying once it is safe to stop, since most of the regret accrues after that point.
+
+\section*{Use of AI tools}
+
+I used Claude Code for the implementation. The agent wrote all code in the repository to my specifications, ran the experiments to my instruction, rendered the figures, and helped produce a skeleton LaTeX document for the paper after I mapped out the structure of the paper with my initial outline. The content from that point is all my synthesis and refinement. After finishing the paper, I also used AI to critique and double check my work against the original project's specs, at which point I decided to conduct and add the section using real world data. 
+
+I'm going to quote my key prompts verbatim, summarizing the AI's responses and leaving out tiny exchanges in between these prompts for brevity:
+
+\begin{quote}
+for cs 2242 final project, ive attached the paper were building off of we're going to replicate what they did, compare it against their results with some stress testing, then we'll do some experiments to see if theres any interesting directions
+
+build the skeleton for this from scratch using my workflow for standard python projects theres 3 layers to think about 1 the simulation itself 2 the policies that run inside it and 3 the experiments we'll continue to do on top lets make sure these layers are abstracted and separate
+
+for the simulation follow the papers model, arms pay bernoulli rewards, users pick an arm based on how much reward its built up plus its initial bias pushed through the feedback function, and paying for an arm shifts the choice probabilities toward it the way they define it with G just being a constant like in their experiments. every trial should step together i want per trial results with averages, regret, how much got paid, and importantly when the payments stopped and what the state looked like at those points which i think will help inform our experiments. also let me swap the feedback function for something that isnt a clean power law
+
+policies all need to go through one interface so we can swap them, a policy only gets to see what the agent in the paper sees which is reward counts and pull counts, it does NOT get the true means or alpha. implement their two policies exactly how the pseudocode reads, and anywhere the paper is vague do not just quietly pick a reading, make it an option so we can run both and say how much it matters also need the obvious baselines never pay and always pay
+
+we're going to replicate their figures 2 through 7 with their exact settings and trials, and compare against what they have
+
+starting point for experiments
+
+1 their stopping rule is stop paying once the arm has half the reward, but that ignores how big of a head start the other arm had, so i think theres cases where they stop and the wrong arm still ends up winning
+
+2 the right stopping point depends on alpha, which a platform wouldn't know, and I think it's learnable
+
+3
+
+resolve any additional questions or bring up any errors or bad assumptions in my plan or my thinking before we start
+\end{quote}
+
+The agent's reply raised three questions and two problems. The questions were whether a policy may use the head starts and $G$, whether each plotted horizon is its own run or one long run read off at several times, and which reading of the two ambiguous places in the pseudocode should be the default. The problems were that the paper has no tables, so its numbers have to be read off the plots by eye, and that ``the wrong arm ends up winning'' can't be seen at $T$, so each trial has to be followed until the monopoly is settled.
+
+My response was:
+
+\begin{quote}
+a platform would know the head starts and how strong its own incentive is so policies can see those, still not the means or alpha. separate run per horizon since the policies use T. reading numbers off the plots is fine just label them approximate. make both of those readings options like i said. and for 1 yeah i care about who ends up with the monopoly not who is ahead at T suggest a way to follow it to the end without stalling.
+\end{quote}
+
+The agent then built the simulator, the two policies, the baselines, the tests, and the replication. The three-arm figures came out close but the two-arm figure did not, so before going further I had it find out why and try the other readings of the pseudocode. This is the gap reported in Section 3. With two arms the second paid phase has length zero under the literal reading, so ALnETC behaves like the paper's ``payment during exploration only'' baseline, and none of the alternative readings reproduced the published numbers. We kept the literal reading, left the alternatives as options, and reported the mismatch. Seeing that the second paid phase was empty also reinforced my first starting point, that the dominance rule stops too early.
+
+After the initial implementation was complete and verified by me, we started the experiments:
+
+\begin{quote}
+ok good keep both
+
+now sweep the head start, alpha, their q, the quality gap, and do three arms, i want to see if and where it flips. and i dont just want a plot showing it breaks i want to be able to say why and where, is there anything in the papers own math we can use to predict it.
+
+2 see how fast and how well alpha can be learned from the choices and whether how you explore changes that, do it on their two and three arm settings and something bigger like ten
+\end{quote}
+
+These became Sections 4 and 5. Both experiments supported the starting points: the stopping rule failed where I expected, the paper's embedding lemma predicted how often, and the feedback exponent could be estimated from customer choices. That settled the direction.
+
+I then asked for a policy built from the two results: explore the way UCB-List does, learn the exponent while exploring, and stop by the race prediction instead of the dominance rule, conservatively, since the policy doesn't know the means. I asked for an oracle that knows everything, to show the ceiling, and for the simple fixes to be included in the comparison, because I needed to know whether a one-line change to the paper's rule would do just as well before building a paper around the new policy. This is Section 6 and Table 3.
+
+The remaining experiments followed from those results. To find where the policy stops helping, I asked for stress tests (many more products with uneven head starts, feedback that isn't a power law, long horizons) and, in the same prompt, for the weak-feedback case, where the policy should recognize that no monopoly will form and stop paying, with an interval that stays valid under repeated checks. Table 3 had shown that the new policy and the stock rule trade payment against regret with no single number to compare them on, so I also asked for a combined cost with a price on payment and a stopping rule that uses it. That work is in the repository, but I cut it from the paper for length. I asked for the win probability to be checked against simulation beyond two arms, and for an experiment on how payment grows with the number of products. These are in Sections 4.2 and 7. To test the failure on real data I asked for a plan and then an experiment on MovieLens ratings, which is Section 4.4. The last request was a single command that regenerates every result and a way to redraw figures from saved results.
+
+\small
+\begin{thebibliography}{99}\setlength{\itemsep}{1pt}
+\bibitem{zhou} T. Zhou, J. Liu, C. Dong, and J. Deng. Incentivized bandit learning with self-reinforcing user preferences. \emph{ICML}, 2021. arXiv:2105.08869.
+\bibitem{zhouthesis} T. Zhou. \emph{Bandit Learning Problems in Recommendation Systems: Self-Reinforcing User Preferences, Delayed Feedback, and Online Learning to Rank}. PhD dissertation, The Ohio State University, 2023.
+\bibitem{mos} M. Mitzenmacher, R. Oliveira, and J. Spencer. A scaling result for explosive processes. \emph{Electronic Journal of Combinatorics}, 11(1):R31, 2004.
+\bibitem{oliveira} R. Oliveira. The onset of dominance in balls-in-bins processes with feedback. \emph{Random Structures \& Algorithms}, 34(4), 2009.
+\bibitem{dfm} E. Drinea, A. Frieze, and M. Mitzenmacher. Balls and bins models with feedback. \emph{SODA}, 2002.
+\bibitem{khanin} K. Khanin and R. Khanin. A probabilistic model for the establishment of neuron polarity. \emph{Journal of Mathematical Biology}, 42(1):26--40, 2001.
+\bibitem{gg} T. Gottfried and S. Grosskinsky. Asymptotics of generalized P\'olya urns with non-linear feedback. \emph{Electronic Journal of Probability}, 29, 2024. arXiv:2303.01210.
+\bibitem{davis} B. Davis. Reinforced random walk. \emph{Probability Theory and Related Fields}, 84:203--229, 1990.
+\bibitem{salganik} M. Salganik, P. Dodds, and D. Watts. Experimental study of inequality and unpredictability in an artificial cultural market. \emph{Science}, 311:854--856, 2006.
+\bibitem{arthur} W. B. Arthur. Competing technologies, increasing returns, and lock-in by historical events. \emph{The Economic Journal}, 99:116--131, 1989.
+\bibitem{frazier} P. Frazier, D. Kempe, J. Kleinberg, and R. Kleinberg. Incentivizing exploration. \emph{ACM EC}, 2014.
+\bibitem{movielens} F. M. Harper and J. Konstan. The MovieLens datasets: history and context. \emph{ACM Transactions on Interactive Intelligent Systems}, 5(4), 2015.
+\bibitem{ville} J. Ville. \emph{\'Etude critique de la notion de collectif}. Gauthier-Villars, 1939.
+\end{thebibliography}
+\end{document}

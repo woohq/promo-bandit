@@ -1,0 +1,31 @@
+a: 2 arms, decided                stocks [249, 150]                                 T  19200  simulated    1272 +-   7  predicted    1244  ( -2.2%)  P(best wins) 1.000
+a: 2 arms, decided                stocks [449, 300]                                 T  19000  simulated    1364 +-   4  predicted    1359  ( -0.3%)  P(best wins) 1.000
+a: 2 arms, decided, short         stocks [449, 450]                                 T   3000  simulated     239 +-   0  predicted     238  ( -0.2%)  P(best wins) 1.000
+a: 2 arms, decided, long          stocks [449, 300]                                 T 100000  simulated    2545 +-  12  predicted    2508  ( -1.5%)  P(best wins) 1.000
+a: 2 arms, decided, alpha 2       stocks [250, 190]                                 T  19000  simulated     598 +-   6  predicted     562  ( -6.0%)  P(best wins) 1.000
+a: 2 arms, decided, alpha 1.2     stocks [200, 60]                                  T  19000  simulated    2203 +-   7  predicted    2188  ( -0.7%)  P(best wins) 1.000
+a: 2 arms, close                  stocks [449, 180]                                 T  19000  simulated    2872 +-   5  predicted    2875  ( +0.1%)  P(best wins) 0.957
+a: 2 arms, close                  stocks [449, 170]                                 T  19000  simulated    2998 +-   5  predicted    3017  ( +0.6%)  P(best wins) 0.778
+a: 2 arms, close                  stocks [449, 162]                                 T  19000  simulated    3114 +-   4  predicted    3121  ( +0.2%)  P(best wins) 0.502
+a: 2 arms, close                  stocks [449, 150]                                 T  19000  simulated    3249 +-   3  predicted    3259  ( +0.3%)  P(best wins) 0.127
+a: 3 arms, decided                stocks [300, 300, 250]                            T  18000  simulated    1422 +-   4  predicted    1407  ( -1.1%)  P(best wins) 1.000
+a: 3 arms, close                  stocks [300, 300, 140]                            T  18000  simulated    3215 +-   6  predicted    3230  ( +0.5%)  P(best wins) 0.742
+a: 10 arms, decided               stocks [201, 88, 55, 39, 30, 24, 20, 17, 15, 400] T  50000  simulated     350 +-   1  predicted     349  ( -0.3%)  P(best wins) 1.000
+a: 10 arms, decided               stocks [201, 88, 55, 39, 30, 24, 20, 17, 15, 200] T  50000  simulated     624 +-   1  predicted     619  ( -0.8%)  P(best wins) 1.000
+a: 10 arms, close                 stocks [201, 88, 55, 39, 30, 24, 20, 17, 15, 100] T  50000  simulated    1261 +-   4  predicted    1242  ( -1.5%)  P(best wins) 1.000
+b: 3 arms, one main rival                 best arm's stock  120  simulated 0.080 +- 0.004  predicted 0.082
+b: 3 arms, one main rival                 best arm's stock  135  simulated 0.566 +- 0.008  predicted 0.556
+b: 3 arms, one main rival                 best arm's stock  150  simulated 0.947 +- 0.004  predicted 0.951
+b: 3 arms, one main rival                 best arm's stock  170  simulated 1.000 +- 0.000  predicted 1.000
+b: 3 arms, two equal rivals               best arm's stock  120  simulated 0.071 +- 0.004  predicted 0.082
+b: 3 arms, two equal rivals               best arm's stock  135  simulated 0.565 +- 0.008  predicted 0.556
+b: 3 arms, two equal rivals               best arm's stock  150  simulated 0.952 +- 0.003  predicted 0.951
+b: 3 arms, two equal rivals               best arm's stock  170  simulated 1.000 +- 0.000  predicted 1.000
+b: 3 arms, two equal rivals, alpha 2      best arm's stock  185  simulated 0.070 +- 0.004  predicted 0.074
+b: 3 arms, two equal rivals, alpha 2      best arm's stock  200  simulated 0.492 +- 0.008  predicted 0.494
+b: 3 arms, two equal rivals, alpha 2      best arm's stock  215  simulated 0.923 +- 0.004  predicted 0.918
+b: 10 arms                                best arm's stock   16  simulated 0.024 +- 0.002  predicted 0.036
+b: 10 arms                                best arm's stock   20  simulated 0.225 +- 0.007  predicted 0.220
+b: 10 arms                                best arm's stock   24  simulated 0.651 +- 0.008  predicted 0.637
+b: 10 arms                                best arm's stock   30  simulated 0.981 +- 0.002  predicted 0.983
+total 299 s

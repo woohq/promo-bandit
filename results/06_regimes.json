@@ -1,0 +1,232 @@
+{
+ "T": 60000,
+ "trials": 200,
+ "mu": [
+  0.2,
+  0.24444444444444446,
+  0.28888888888888886,
+  0.3333333333333333,
+  0.37777777777777777,
+  0.4222222222222222,
+  0.4666666666666666,
+  0.5111111111111111,
+  0.5555555555555556,
+  0.6
+ ],
+ "theta": [
+  201.0,
+  88.0,
+  55.0,
+  39.0,
+  30.0,
+  24.0,
+  20.0,
+  17.0,
+  15.0,
+  14.0
+ ],
+ "results": {
+  "0.6": {
+   "No incentive": {
+    "regret": 10567.397111108754,
+    "regret_se": 7.335811215814879,
+    "payment": 0.0,
+    "payment_se": 0.0,
+    "regret_payment_cov": 0.0,
+    "stop_time": 0.0,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.15286583333333334
+   },
+   "UCB-List": {
+    "regret": 4792.002888887989,
+    "regret_se": 33.471505193437075,
+    "payment": 74222.91,
+    "payment_se": 906.5917202678896,
+    "regret_payment_cov": -28708.83742753451,
+    "stop_time": 49481.94,
+    "still_paying_at_T": 0.205,
+    "best_share_last_tenth": 0.4131816666666667,
+    "chose_best": 0.995
+   },
+   "LearnAndRace": {
+    "regret": 10446.447333331074,
+    "regret_se": 8.350045613549723,
+    "payment": 472.125,
+    "payment_se": 32.1775985526902,
+    "regret_payment_cov": -152.16671147387873,
+    "stop_time": 314.75,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.15369083333333333,
+    "chose_best": 0.0,
+    "alpha_hat": 0.5842763498778836,
+    "alpha_lo": 0.51425,
+    "alpha_hi": 0.7857499999999998,
+    "declined": 1.0
+   }
+  },
+  "0.8": {
+   "No incentive": {
+    "regret": 10057.812444442381,
+    "regret_se": 13.89154847266221,
+    "payment": 0.0,
+    "payment_se": 0.0,
+    "regret_payment_cov": 0.0,
+    "stop_time": 0.0,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.19427500000000003
+   },
+   "UCB-List": {
+    "regret": 4143.547333332241,
+    "regret_se": 25.546447125067154,
+    "payment": 67005.8775,
+    "payment_se": 988.8590225741739,
+    "regret_payment_cov": -21887.806446186198,
+    "stop_time": 44670.585,
+    "still_paying_at_T": 0.08,
+    "best_share_last_tenth": 0.44830749999999997,
+    "chose_best": 1.0
+   },
+   "LearnAndRace": {
+    "regret": 9132.55399999885,
+    "regret_se": 41.43565108576963,
+    "payment": 3404.25,
+    "payment_se": 249.78887944919086,
+    "regret_payment_cov": -9497.607208534002,
+    "stop_time": 2269.5,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.204345,
+    "chose_best": 0.0,
+    "alpha_hat": 0.7503883076323947,
+    "alpha_lo": 0.6435000000000001,
+    "alpha_hi": 0.8767499999999999,
+    "declined": 1.0
+   }
+  },
+  "1.0": {
+   "No incentive": {
+    "regret": 9881.945777775632,
+    "regret_se": 35.1584663686099,
+    "payment": 0.0,
+    "payment_se": 0.0,
+    "regret_payment_cov": 0.0,
+    "stop_time": 0.0,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.2597408333333333
+   },
+   "UCB-List": {
+    "regret": 3435.853777776545,
+    "regret_se": 13.526020453782218,
+    "payment": 65882.9325,
+    "payment_se": 900.9402757387472,
+    "regret_payment_cov": -5780.1087162828035,
+    "stop_time": 43921.955,
+    "still_paying_at_T": 0.055,
+    "best_share_last_tenth": 0.5266591666666667,
+    "chose_best": 1.0
+   },
+   "LearnAndRace": {
+    "regret": 4463.322444443228,
+    "regret_se": 48.496271922162656,
+    "payment": 36870.7875,
+    "payment_se": 757.4762529192925,
+    "regret_payment_cov": -26662.27412778338,
+    "stop_time": 24580.525,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.37698750000000003,
+    "chose_best": 0.385,
+    "alpha_hat": 0.9904288483578747,
+    "alpha_lo": 0.97875,
+    "alpha_hi": 1.0,
+    "declined": 0.615
+   }
+  },
+  "1.2": {
+   "No incentive": {
+    "regret": 11430.051555551225,
+    "regret_se": 88.15006231239792,
+    "payment": 0.0,
+    "payment_se": 0.0,
+    "regret_payment_cov": 0.0,
+    "stop_time": 0.0,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.32581666666666664,
+    "success": 0.85,
+    "success_se": 0.025248762345905194
+   },
+   "UCB-List": {
+    "regret": 2984.970888887823,
+    "regret_se": 11.416351901857077,
+    "payment": 61154.1075,
+    "payment_se": 954.4941504941802,
+    "regret_payment_cov": 2286.4833895162874,
+    "stop_time": 40769.405,
+    "still_paying_at_T": 0.035,
+    "best_share_last_tenth": 0.6035366666666667,
+    "success": 0.965,
+    "success_se": 0.012995191418367032,
+    "chose_best": 0.995
+   },
+   "LearnAndRace": {
+    "regret": 3415.5375555537016,
+    "regret_se": 18.24486932504145,
+    "payment": 46826.6625,
+    "payment_se": 855.4476028476599,
+    "regret_payment_cov": -2909.057806086652,
+    "stop_time": 31217.775,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.4652425,
+    "success": 1.0,
+    "success_se": 0.0,
+    "chose_best": 1.0,
+    "alpha_hat": 1.1992869202735417,
+    "alpha_lo": 1.1945,
+    "alpha_hi": 1.2049999999999996,
+    "declined": 0.0
+   }
+  },
+  "1.5": {
+   "No incentive": {
+    "regret": 23055.024666679226,
+    "regret_se": 14.126664497105317,
+    "payment": 0.0,
+    "payment_se": 0.0,
+    "regret_payment_cov": 0.0,
+    "stop_time": 0.0,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.0025783333333333335,
+    "success": 0.01,
+    "success_se": 0.007035623639735145
+   },
+   "UCB-List": {
+    "regret": 2529.8073333327084,
+    "regret_se": 14.241974346684458,
+    "payment": 57431.625,
+    "payment_se": 882.8456451228817,
+    "regret_payment_cov": 9260.514903237523,
+    "stop_time": 38287.75,
+    "still_paying_at_T": 0.005,
+    "best_share_last_tenth": 0.6932149999999999,
+    "success": 0.995,
+    "success_se": 0.004987484335815003,
+    "chose_best": 1.0
+   },
+   "LearnAndRace": {
+    "regret": 2901.542444442804,
+    "regret_se": 16.372143409544602,
+    "payment": 46412.5125,
+    "payment_se": 766.0753513445377,
+    "regret_payment_cov": 2668.8279293405676,
+    "stop_time": 30941.675,
+    "still_paying_at_T": 0.0,
+    "best_share_last_tenth": 0.5359616666666667,
+    "success": 1.0,
+    "success_se": 0.0,
+    "chose_best": 1.0,
+    "alpha_hat": 1.5006901250395988,
+    "alpha_lo": 1.48875,
+    "alpha_hi": 1.5117500000000001,
+    "declined": 0.0
+   }
+  }
+ }
+}

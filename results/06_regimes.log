@@ -1,0 +1,16 @@
+alpha=0.6 No incentive  regret   10567 payment       0 stop      0 best share 0.15
+alpha=0.6 UCB-List      regret    4792 payment   74223 stop  49482 best share 0.41
+alpha=0.6 LearnAndRace  regret   10446 payment     472 stop    315 best share 0.15  alpha_hat 0.58 [0.51, 0.79] declined 1.00
+alpha=0.8 No incentive  regret   10058 payment       0 stop      0 best share 0.19
+alpha=0.8 UCB-List      regret    4144 payment   67006 stop  44671 best share 0.45
+alpha=0.8 LearnAndRace  regret    9133 payment    3404 stop   2270 best share 0.20  alpha_hat 0.75 [0.64, 0.88] declined 1.00
+alpha=1.0 No incentive  regret    9882 payment       0 stop      0 best share 0.26
+alpha=1.0 UCB-List      regret    3436 payment   65883 stop  43922 best share 0.53
+alpha=1.0 LearnAndRace  regret    4463 payment   36871 stop  24581 best share 0.38  alpha_hat 0.99 [0.98, 1.00] declined 0.61
+alpha=1.2 No incentive  regret   11430 payment       0 stop      0 best share 0.33 success 0.85
+alpha=1.2 UCB-List      regret    2985 payment   61154 stop  40769 best share 0.60 success 0.96
+alpha=1.2 LearnAndRace  regret    3416 payment   46827 stop  31218 best share 0.47 success 1.00  alpha_hat 1.20 [1.19, 1.20] declined 0.00
+alpha=1.5 No incentive  regret   23055 payment       0 stop      0 best share 0.00 success 0.01
+alpha=1.5 UCB-List      regret    2530 payment   57432 stop  38288 best share 0.69 success 0.99
+alpha=1.5 LearnAndRace  regret    2902 payment   46413 stop  30942 best share 0.54 success 1.00  alpha_hat 1.50 [1.49, 1.51] declined 0.00
+total 180 s

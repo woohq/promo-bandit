@@ -1,0 +1,83 @@
+2 arms, theta 100, alpha 1.5 (paper Fig. 2)
+   ALnETC                           success 1.000  regret    1373  payment    1195  stop    797
+   UCB-List                         success 1.000  regret     604  payment    1472  stop    982
+   UCB-List + stock dominance       success 1.000  regret     568  payment    1473  stop    982
+   UCB-List + preference dominance  success 1.000  regret     575  payment    1503  stop   1002
+   LearnAndRace                     success 1.000  regret     589  payment    1490  stop    993  alpha_hat 1.57 [1.00, 2.28]
+   LearnAndRace + share             success 1.000  regret     576  payment    1501  stop   1001  alpha_hat 1.55 [0.99, 2.27]
+   OracleRace                       success 0.965  regret    2099  payment     240  stop    160
+   OracleRace + share               success 1.000  regret     340  payment     564  stop    376
+2 arms, theta 300, alpha 1.5
+   ALnETC                           success 0.133  regret    3391  payment    1197  stop    798
+   UCB-List                         success 0.972  regret    2148  payment    1447  stop    965
+   UCB-List + stock dominance       success 1.000  regret     883  payment    2419  stop   1613
+   UCB-List + preference dominance  success 1.000  regret     887  payment    2470  stop   1647
+   LearnAndRace                     success 1.000  regret    1100  payment    2089  stop   1393  alpha_hat 1.52 [1.16, 1.97]
+   LearnAndRace + share             success 1.000  regret     883  payment    2456  stop   1637  alpha_hat 1.51 [1.16, 1.95]
+   OracleRace                       success 0.951  regret    2887  payment     660  stop    440
+   OracleRace + share               success 1.000  regret     744  payment    1701  stop   1134
+2 arms, theta 1000, alpha 1.5
+   ALnETC                           success 0.000  regret    3855  payment    1198  stop    799
+   UCB-List                         success 0.002  regret    3675  payment    1451  stop    968
+   UCB-List + stock dominance       success 1.000  regret    1378  payment    6296  stop   4197
+   UCB-List + preference dominance  success 1.000  regret    1381  payment    6303  stop   4202
+   LearnAndRace                     success 1.000  regret    1895  payment    4523  stop   3015  alpha_hat 1.51 [1.25, 1.83]
+   LearnAndRace + share             success 1.000  regret    1378  payment    6301  stop   4201  alpha_hat 1.51 [1.25, 1.83]
+   OracleRace                       success 0.943  regret    3063  payment    2090  stop   1394
+   OracleRace + share               success 1.000  regret    1329  payment    5705  stop   3804
+2 arms, theta 150, alpha 2
+   ALnETC                           success 0.001  regret    3687  payment    1195  stop    797
+   UCB-List                         success 0.962  regret     780  payment    1427  stop    951
+   UCB-List + stock dominance       success 1.000  regret     387  payment    1704  stop   1136
+   UCB-List + preference dominance  success 1.000  regret     388  payment    1694  stop   1129
+   LearnAndRace                     success 1.000  regret     417  payment    1632  stop   1088  alpha_hat 2.06 [1.46, 2.79]
+   LearnAndRace + share             success 1.000  regret     389  payment    1707  stop   1138  alpha_hat 2.05 [1.46, 2.76]
+   OracleRace                       success 0.956  regret    1190  payment     587  stop    391
+   OracleRace + share               success 1.000  regret     234  payment     891  stop    594
+2 arms, theta 100, alpha 1.2
+   ALnETC                           success 1.000  regret    1385  payment    1193  stop    796
+   UCB-List                         success 1.000  regret     914  payment    1456  stop    971
+   UCB-List + stock dominance       success 1.000  regret     893  payment    1500  stop   1000
+   UCB-List + preference dominance  success 1.000  regret     884  payment    1481  stop    987
+   LearnAndRace                     success 1.000  regret     907  payment    1445  stop    964  alpha_hat 1.23 [0.77, 1.83]
+   LearnAndRace + share             success 1.000  regret     885  payment    1497  stop    998  alpha_hat 1.24 [0.78, 1.84]
+   OracleRace                       success 0.955  regret    3460  payment      60  stop     40
+   OracleRace + share               success 1.000  regret     629  payment     546  stop    364
+3 arms, theta 10, alpha 1.5 (paper Fig. 4)
+   ALnETC                           success 1.000  regret     961  payment    2821  stop   2351
+   UCB-List                         success 1.000  regret     420  payment    1318  stop   1099
+   UCB-List + stock dominance       success 1.000  regret     423  payment    1326  stop   1105
+   UCB-List + preference dominance  success 1.000  regret     429  payment    1346  stop   1121
+   LearnAndRace                     success 1.000  regret     423  payment    1335  stop   1112  alpha_hat 1.51 [1.23, 1.82]
+   LearnAndRace + share             success 1.000  regret     432  payment    1366  stop   1139  alpha_hat 1.52 [1.24, 1.82]
+   OracleRace                       success 0.972  regret     386  payment      28  stop     23
+   OracleRace + share               success 1.000  regret      50  payment      58  stop     48
+3 arms, theta 200, alpha 1.5
+   ALnETC                           success 1.000  regret    1834  payment    3004  stop   2504
+   UCB-List                         success 0.995  regret    1880  payment    1455  stop   1213
+   UCB-List + stock dominance       success 1.000  regret     838  payment    2602  stop   2168
+   UCB-List + preference dominance  success 1.000  regret     972  payment    2208  stop   1840
+   LearnAndRace                     success 1.000  regret    1357  payment    1680  stop   1400  alpha_hat 1.52 [1.15, 1.95]
+   LearnAndRace + share             success 1.000  regret     966  payment    2203  stop   1836  alpha_hat 1.52 [1.19, 1.88]
+   OracleRace                       success 0.955  regret    2906  payment     401  stop    334
+   OracleRace + share               success 1.000  regret     674  payment    1218  stop   1015
+a 328 s
+b: ALnETC (q): 5: pay 408 succ 0.00 regret 3920 | 10: pay 804 succ 0.00 regret 3715 | 15: pay 1196 succ 0.15 regret 3377 | 20: pay 1598 succ 0.97 regret 3000 | 25: pay 1987 succ 1.00 regret 2684 | 30: pay 2388 succ 1.00 regret 2451 | 40: pay 3172 succ 1.00 regret 2184 | 60: pay 4767 succ 1.00 regret 2016
+b: UCB-List: None: pay 1455 succ 0.96 regret 2143
+b: UCB-List + stock dominance: None: pay 2452 succ 1.00 regret 887
+b: LearnAndRace (delta): 0.5: pay 1680 succ 1.00 regret 1650 | 0.3: pay 1790 succ 1.00 regret 1469 | 0.1: pay 2008 succ 1.00 regret 1198 | 0.05: pay 2094 succ 1.00 regret 1101 | 0.01: pay 2297 succ 1.00 regret 973 | 0.001: pay 2447 succ 1.00 regret 891
+b: LearnAndRace + share (delta): 0.3: pay 2456 succ 1.00 regret 883 | 0.05: pay 2457 succ 1.00 regret 882 | 0.001: pay 2476 succ 1.00 regret 876
+b: OracleRace (delta): 0.5: pay 586 succ 0.54 regret 3222 | 0.3: pay 608 succ 0.73 regret 3123 | 0.1: pay 643 succ 0.91 regret 2978 | 0.05: pay 663 succ 0.95 regret 2899 | 0.01: pay 694 succ 0.99 regret 2730 | 0.001: pay 728 succ 1.00 regret 2586
+b: OracleRace + share (delta): 0.05: pay 1701 succ 1.00 regret 740
+b 472 s
+c: alpha=0.6 No incentive  T=20000: regret 1880 pay 0 best-arm share of last tenth 0.59 | T=100000: regret 7963 pay 0 best-arm share of last tenth 0.63
+c: alpha=0.6 UCB-List      T=20000: regret 1631 pay 1466 best-arm share of last tenth 0.62 | T=100000: regret 7336 pay 1702 best-arm share of last tenth 0.65
+c: alpha=0.6 LearnAndRace  T=20000: regret 1633 pay 1372 best-arm share of last tenth 0.62 | T=100000: regret 7348 pay 1560 best-arm share of last tenth 0.65
+c: alpha=0.8 No incentive  T=20000: regret 2332 pay 0 best-arm share of last tenth 0.52 | T=100000: regret 8589 pay 0 best-arm share of last tenth 0.65
+c: alpha=0.8 UCB-List      T=20000: regret 1419 pay 1438 best-arm share of last tenth 0.70 | T=100000: regret 5555 pay 1700 best-arm share of last tenth 0.76
+c: alpha=0.8 LearnAndRace  T=20000: regret 1417 pay 1471 best-arm share of last tenth 0.70 | T=100000: regret 5572 pay 1699 best-arm share of last tenth 0.76
+c: alpha=1.0 No incentive  T=20000: regret 3686 pay 0 best-arm share of last tenth 0.12 | T=100000: regret 16442 pay 0 best-arm share of last tenth 0.25
+c: alpha=1.0 UCB-List      T=20000: regret 1181 pay 1489 best-arm share of last tenth 0.79 | T=100000: regret 3505 pay 1686 best-arm share of last tenth 0.88
+c: alpha=1.0 LearnAndRace  T=20000: regret 1169 pay 1477 best-arm share of last tenth 0.79 | T=100000: regret 3504 pay 1717 best-arm share of last tenth 0.88
+c 528 s
+total 528 s

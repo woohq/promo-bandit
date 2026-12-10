@@ -1,0 +1,13 @@
+[project]
+name = "promo-bandit"
+version = "0.1.0"
+description = "Incentivized bandits with self-reinforcing preferences: replication, a finite-time failure of the dominance stopping rule, and a policy that learns the feedback strength"
+requires-python = ">=3.11"
+dependencies = ["numpy", "scipy", "matplotlib"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

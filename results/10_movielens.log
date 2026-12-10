@@ -1,0 +1,21 @@
+pairs 8714  median quality gap 0.077  median head start: incumbent 530, challenger 155
+share of pairs with gap >= 0.1: 0.40
+a: alpha 1.25: cannot finish exploring 0.321  stops, predicted to lose 0.001  stops, predicted to win 0.678  | gap >= 0.1: predicted to lose 0.002  | q = 15 for every pair: predicted to lose 0.564
+a: alpha 1.5: cannot finish exploring 0.321  stops, predicted to lose 0.128  stops, predicted to win 0.551  | gap >= 0.1: predicted to lose 0.220  | q = 15 for every pair: predicted to lose 0.724
+a: alpha 2.0: cannot finish exploring 0.321  stops, predicted to lose 0.353  stops, predicted to win 0.325  | gap >= 0.1: predicted to lose 0.538  | q = 15 for every pair: predicted to lose 0.846
+a 1 s
+b: ALnETC                       mean success 0.590  pairs with success < 0.5: 0.400  regret    895  payment  14490  still paying at T 0.300
+b: UCB-List                     mean success 0.648  pairs with success < 0.5: 0.342  regret    740  payment  14402  still paying at T 0.309
+b: UCB-List + stock dominance   mean success 0.688  pairs with success < 0.5: 0.300  regret    628  payment  14686  still paying at T 0.312
+b: LearnAndRace                 mean success 0.689  pairs with success < 0.5: 0.300  regret    649  payment  14628  still paying at T 0.311
+b: ALnETC, census against simulation on the 120 sampled pairs: mean predicted 0.589, mean simulated 0.590, same side of one half on 1.000 of pairs, mean absolute difference 0.002
+b: on the 83 pairs where exploration finishes: ALnETC                       mean success 0.853  pairs with success < 0.5: 11  regret   1194  payment   7607
+b: on the 83 pairs where exploration finishes: UCB-List                     mean success 0.911  pairs with success < 0.5:  4  regret    973  payment   7640
+b: on the 83 pairs where exploration finishes: UCB-List + stock dominance   mean success 0.967  pairs with success < 0.5:  0  regret    810  payment   8002
+b: on the 83 pairs where exploration finishes: LearnAndRace                 mean success 0.965  pairs with success < 0.5:  0  regret    841  payment   7931
+b: example  Waiting for Guffman (1996)     (mu 0.81, head start 147)  against  Men in Black (1997)            (mu 0.65, head start 833):  ALnETC 0.00  UCB-List 0.15  UCB-List + stock dominance 1.00  LearnAndRace 1.00
+b: example  Yojimbo (1961)                 (mu 0.90, head start 93)  against  Toy Story (1995)               (mu 0.80, head start 879):  ALnETC 0.00  UCB-List 0.17  UCB-List + stock dominance 1.00  LearnAndRace 1.00
+b: example  Killing Fields, The (1984)     (mu 0.84, head start 318)  against  Star Wars: Episode VI - Return (mu 0.74, head start 1125):  ALnETC 0.00  UCB-List 0.30  UCB-List + stock dominance 1.00  LearnAndRace 1.00
+b: example  His Girl Friday (1940)         (mu 0.82, head start 154)  against  Ghostbusters (1984)            (mu 0.71, head start 815):  ALnETC 0.00  UCB-List 0.42  UCB-List + stock dominance 1.00  LearnAndRace 1.00
+b: example  Princess Mononoke, The (Monono (mu 0.79, head start 80)  against  Abyss, The (1989)              (mu 0.60, head start 530):  ALnETC 0.00  UCB-List 0.59  UCB-List + stock dominance 1.00  LearnAndRace 1.00
+total 450 s

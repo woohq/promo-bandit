@@ -1,0 +1,75 @@
+a: ten arms, power-law head starts, alpha 1.5  (T=60000, q=563, trials=300)
+   ALnETC                       success 0.000  chose best 0.00  regret    14676  payment    90000  still paying 1.00
+   UCB-List                     success 0.990  chose best 1.00  regret     2557  payment    59180  still paying 0.01
+   UCB-List + stock dominance   success 0.983  chose best 1.00  regret     2526  payment    60866  still paying 0.02
+   LearnAndRace                 success 1.000  chose best 1.00  regret     2884  payment    46307  still paying 0.00  alpha_hat 1.50 [1.49, 1.51] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret     2794  payment    49077  still paying 0.00  alpha_hat 1.50 [1.49, 1.51] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret      587  payment     1079  still paying 0.00
+a: ten arms, power-law head starts, alpha 2.0  (T=60000, q=563, trials=300)
+   ALnETC                       success 0.000  chose best 0.00  regret    14676  payment    90000  still paying 1.00
+   UCB-List                     success 0.997  chose best 1.00  regret     2292  payment    55649  still paying 0.00
+   UCB-List + stock dominance   success 0.990  chose best 1.00  regret     2293  payment    58336  still paying 0.01
+   LearnAndRace                 success 1.000  chose best 1.00  regret     2608  payment    46351  still paying 0.00  alpha_hat 2.00 [1.98, 2.02] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret     2563  payment    44825  still paying 0.00  alpha_hat 2.00 [1.98, 2.02] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret      291  payment      902  still paying 0.00
+a 270 s
+b: twenty arms, random pairing  (T=120000, q=34, trials=200)
+   ALnETC                       success 1.000  chose best 1.00  regret    11202  payment    70392  still paying 0.00
+   UCB-List                     success 1.000  chose best 1.00  regret     3726  payment    22304  still paying 0.00
+   UCB-List + stock dominance   success 1.000  chose best 1.00  regret     3544  payment    25515  still paying 0.00
+   LearnAndRace                 success 1.000  chose best 1.00  regret     7148  payment    14154  still paying 0.00  alpha_hat 1.50 [1.44, 1.56] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret     4332  payment    17670  still paying 0.00  alpha_hat 1.50 [1.45, 1.56] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret     1295  payment     1689  still paying 0.00
+b 330 s
+c: small gap (0.45 against 0.5), head start 100  (T=300000, q=360, trials=200)
+   ALnETC                       success 1.000  chose best 1.00  regret     5944  payment    28762  still paying 0.00
+   UCB-List                     success 1.000  chose best 1.00  regret     4758  payment    31368  still paying 0.00
+   UCB-List + stock dominance   success 1.000  chose best 1.00  regret     4666  payment    30127  still paying 0.00
+   LearnAndRace                 success 1.000  chose best 1.00  regret     4649  payment    30335  still paying 0.00  alpha_hat 1.58 [0.80, 2.59] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret     4659  payment    30219  still paying 0.00  alpha_hat 1.50 [0.74, 2.54] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret     1329  payment      666  still paying 0.00
+c 401 s
+d: feedback x^1.5 * ln(e + x), head start 300  (T=100000, q=15, trials=300)
+   ALnETC                       best share 0.02  chose best 1.00  regret    19006  payment     1391  still paying 0.00
+   UCB-List                     best share 0.87  chose best 1.00  regret     5242  payment     1738  still paying 0.00
+   UCB-List + stock dominance   best share 0.99  chose best 1.00  regret     1093  payment     2585  still paying 0.00
+   LearnAndRace                 best share 0.99  chose best 1.00  regret     1412  payment     2334  still paying 0.00  alpha_hat 1.72 [1.33, 2.20] declined 0.00
+   LearnAndRace + share         best share 0.99  chose best 1.00  regret     1096  payment     2605  still paying 0.00  alpha_hat 1.71 [1.32, 2.19] declined 0.00
+   OracleRace + share           best share 0.00  chose best 1.00  regret    20000  payment        0  still paying 0.00
+d: feedback x^2 / (1 + x/500), head start 300  (T=100000, q=15, trials=300)
+   ALnETC                       best share 0.56  chose best 1.00  regret    11195  payment     1398  still paying 0.00
+   UCB-List                     best share 0.79  chose best 1.00  regret     6023  payment     1729  still paying 0.00
+   UCB-List + stock dominance   best share 0.89  chose best 1.00  regret     3363  payment     2631  still paying 0.00
+   LearnAndRace                 best share 0.87  chose best 1.00  regret     3879  payment     2313  still paying 0.00  alpha_hat 1.69 [1.31, 2.17] declined 0.00
+   LearnAndRace + share         best share 0.89  chose best 1.00  regret     3276  payment     2582  still paying 0.00  alpha_hat 1.69 [1.30, 2.16] declined 0.00
+   OracleRace + share           best share 0.00  chose best 1.00  regret    20000  payment        0  still paying 0.00
+d 460 s
+e: head start 300 at horizon 5000  (T=5000, q=15, trials=1000)
+   ALnETC                       success 0.010  chose best 1.00  regret      837  payment     1030  still paying 0.00
+   UCB-List                     success 0.892  chose best 1.00  regret      681  payment     1258  still paying 0.00
+   UCB-List + stock dominance   success 1.000  chose best 1.00  regret      387  payment     2312  still paying 0.00
+   LearnAndRace                 success 1.000  chose best 1.00  regret      442  payment     2012  still paying 0.00  alpha_hat 1.52 [1.15, 2.00] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret      387  payment     2323  still paying 0.00  alpha_hat 1.53 [1.16, 2.01] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret      350  payment     1705  still paying 0.00
+e: head start 300 at horizon 20000  (T=20000, q=15, trials=1000)
+   ALnETC                       success 0.133  chose best 1.00  regret     3378  payment     1197  still paying 0.00
+   UCB-List                     success 0.965  chose best 1.00  regret     2125  payment     1475  still paying 0.00
+   UCB-List + stock dominance   success 1.000  chose best 1.00  regret      881  payment     2431  still paying 0.00
+   LearnAndRace                 success 0.999  chose best 1.00  regret     1104  payment     2087  still paying 0.00  alpha_hat 1.52 [1.16, 1.97] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret      881  payment     2450  still paying 0.00  alpha_hat 1.53 [1.17, 1.98] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret      740  payment     1711  still paying 0.00
+e: head start 300 at horizon 100000  (T=100000, q=15, trials=1000)
+   ALnETC                       success 0.631  chose best 1.00  regret    15541  payment     1390  still paying 0.00
+   UCB-List                     success 0.996  chose best 1.00  regret     4217  payment     1736  still paying 0.00
+   UCB-List + stock dominance   success 1.000  chose best 1.00  regret     1395  payment     2593  still paying 0.00
+   LearnAndRace                 success 1.000  chose best 1.00  regret     1892  payment     2216  still paying 0.00  alpha_hat 1.53 [1.18, 1.95] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret     1401  payment     2603  still paying 0.00  alpha_hat 1.53 [1.18, 1.95] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret     1094  payment     1706  still paying 0.00
+e: head start 300 at horizon 1000000  (T=1000000, q=15, trials=100)
+   ALnETC                       success 0.980  chose best 1.00  regret    58273  payment     1657  still paying 0.00
+   UCB-List                     success 1.000  chose best 1.00  regret     4888  payment     2059  still paying 0.00
+   UCB-List + stock dominance   success 1.000  chose best 1.00  regret     1817  payment     2754  still paying 0.00
+   LearnAndRace                 success 1.000  chose best 1.00  regret     2788  payment     2324  still paying 0.00  alpha_hat 1.52 [1.17, 1.92] declined 0.00
+   LearnAndRace + share         success 1.000  chose best 1.00  regret     1832  payment     2824  still paying 0.00  alpha_hat 1.51 [1.17, 1.91] declined 0.00
+   OracleRace + share           success 1.000  chose best 1.00  regret     1358  payment     1715  still paying 0.00
+total 726 s

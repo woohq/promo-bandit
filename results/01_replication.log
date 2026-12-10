@@ -1,0 +1,39 @@
+fig2 done 29 s
+fig3 done 80 s
+fig4-7 done 99 s
+
+Fixed policy horizon 20000 (values inside one run) against the paper's plots:
+  fig4 ALnETC    payment at t=4000   2825 (paper ~2800)   regret at t=4000   685, at t=20000   962 (paper ~950)
+  fig4 UCB-List  payment at t=4000   1324 (paper ~1350)   regret at t=4000   280, at t=20000   423 (paper ~420)
+  fig5 ALnETC    payment at t=4000   2799 (paper ~2800)   regret at t=4000   622, at t=20000   678 (paper ~680)
+  fig5 UCB-List  payment at t=4000   1305 (paper ~1350)   regret at t=4000   214, at t=20000   237 (paper ~230)
+  fig6 ALnETC    payment at t=4000   2872 (paper ~2900)   regret at t=4000   721, at t=20000  1118 (paper ~1100)
+  fig6 UCB-List  payment at t=4000   1360 (paper ~1400)   regret at t=4000   360, at t=20000   609 (paper ~600)
+  fig7 ALnETC    payment at t=4000   4132 (paper ~4100)   regret at t=4000   677, at t=20000   943 (paper ~950)
+  fig7 UCB-List  payment at t=4000   1977 (paper ~1950)   regret at t=4000   277, at t=20000   419 (paper ~420)
+
+Largest-horizon comparison with values read off the paper's plots (approximate):
+  fig2 ALnETC            regret    1361 (paper ~1050)   payment    1193 (paper ~1950)
+  fig2 Exploration only  regret    1358 (paper ~3900)   payment    1195 (paper ~1150)
+  fig2 No incentive      regret    4000 (paper ~4000)   payment       0 (paper ~0)
+  fig4 ALnETC            regret     611 (paper ~950)   payment    2360 (paper ~2800)
+  fig4 UCB-List          regret     252 (paper ~420)   payment    1122 (paper ~1350)
+  fig5 ALnETC            regret     534 (paper ~680)   payment    2339 (paper ~2800)
+  fig5 UCB-List          regret     187 (paper ~230)   payment    1109 (paper ~1350)
+  fig6 ALnETC            regret     662 (paper ~1100)   payment    2407 (paper ~2900)
+  fig6 UCB-List          regret     350 (paper ~600)   payment    1164 (paper ~1400)
+  fig7 ALnETC            regret     603 (paper ~950)   payment    3452 (paper ~4100)
+  fig7 UCB-List          regret     250 (paper ~420)   payment    1666 (paper ~1950)
+
+Reading sensitivity, Fig. 2 setting, T = 20000:
+  explore by reward dominance on reward regret   1365 +- 7  payment   1192  stop 795  S at stop [149. 149.]
+  explore by reward dominance on stock  regret    640 +- 2  payment   1665  stop 1110  S at stop [171. 270.]
+  explore by pulls  dominance on reward regret    603 +- 3  payment   1485  stop 990  S at stop [149. 248.]
+  explore by pulls  dominance on stock  regret    578 +- 2  payment   1520  stop 1014  S at stop [150. 257.]
+
+Dominance reading, Fig. 6 setting, one run with T = 20000 (paper: ALnETC ~1100 / ~2900, UCB-List ~600 / ~1400):
+  ALnETC, dominance on reward    regret   1121  payment   2870
+  UCB-List, dominance on reward  regret    612  payment   1363
+  ALnETC, dominance on stock     regret   1033  payment   3159
+  UCB-List, dominance on stock   regret    557  payment   1496
+total 132 s
